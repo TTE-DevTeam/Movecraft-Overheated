@@ -23,6 +23,7 @@ public class DispenserHeatData {
     private final Vector vector;
     private final Location absolute;
     private final UUID uuid;
+    private long lastDisaster;
     private WeakReference<TrackedLocation> tracked = new WeakReference<>(null);
     private WeakReference<Craft> craft = new WeakReference<>(null);
 
@@ -32,21 +33,32 @@ public class DispenserHeatData {
     public DispenserHeatData(Vector vector, Location absolute) {
         this.vector = vector;
         this.absolute = absolute;
-        this.lastHeatUpdate = absolute.getWorld().getTime();
+        this.lastHeatUpdate = System.currentTimeMillis();
+        this.lastDisaster = System.currentTimeMillis();
         uuid = UUID.randomUUID();
     }
 
     public int getHeat() {
-        long timeDifference = Math.abs(this.lastHeatUpdate - this.getLocation().getWorld().getTime());
+        long timeDifference = Math.abs(this.lastHeatUpdate - System.currentTimeMillis());
         int cooledValue = (int)(timeDifference * Settings.CooldownPerTick);
         if (cooledValue > 0) {
             this.heatValue -= cooledValue;
         }
+        this.lastHeatUpdate = System.currentTimeMillis();
         return this.heatValue;
     }
 
     public void setHeat(int value) {
+        this.lastHeatUpdate = System.currentTimeMillis();
         this.heatValue = value;
+    }
+
+    public long getDisasterUpdate() {
+        return lastDisaster;
+    }
+
+    public void updateLastDisaster() {
+        this.lastDisaster = System.currentTimeMillis();
     }
 
     public Vector getVector() {
@@ -68,6 +80,7 @@ public class DispenserHeatData {
         }
     }
 
+    // TODO: Look into why boolean was needed for this method
     public boolean bindToCraft(@Nullable Craft craft) {
         if (craft == null) {
             craft = MathUtils.getCraftByPersistentBlockData(absolute);
@@ -91,39 +104,14 @@ public class DispenserHeatData {
         }
 
         this.craft = new WeakReference<>(craft);
-
-        Set<TrackedLocation> trackedLocationSet = craft.getTrackedLocations().computeIfAbsent(craftHeatKey, key -> new HashSet<>());
-        MovecraftLocation absoluteMovecraft = MathUtils.bukkit2MovecraftLoc(absolute);
-        TrackedLocation trackedLocation = null;
-        // TODO: Test performance! Possibly move this to a async task...
-        for (TrackedLocation known : trackedLocationSet) {
-            if (known.getAbsoluteLocation().equals(absoluteMovecraft)) {
-                trackedLocation = known;
-                break;
-            }
-        }
-        if (trackedLocation == null) {
-            trackedLocation = new TrackedLocation(craft, absoluteMovecraft);
-            if (trackedLocationSet.add(trackedLocation)) {
-                this.tracked = new WeakReference<>(trackedLocation);
-                return true;
-            } else {
-                return false;
-            }
-        } else {
-            this.tracked = new WeakReference<>(trackedLocation);
-        }
-
         return true;
     }
 
     public Location getLocation() {
         if (getTrackedLocation() != null && getCraft() != null) {
-            Location tracked = getTrackedLocation().getAbsoluteLocation().toBukkit(getCraft().getWorld());
-            return tracked;
-        } else {
-            return this.absolute;
+            return getTrackedLocation().getAbsoluteLocation().toBukkit(getCraft().getWorld());
         }
+        return this.absolute;
     }
 
     @Nullable
@@ -139,6 +127,7 @@ public class DispenserHeatData {
     public UUID getUuid() {
         return uuid;
     }
+
     @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;

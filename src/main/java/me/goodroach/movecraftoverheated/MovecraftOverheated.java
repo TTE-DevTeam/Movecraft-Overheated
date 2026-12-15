@@ -1,6 +1,7 @@
 package me.goodroach.movecraftoverheated;
 
 import me.goodroach.movecraftoverheated.commands.CheckHeatCommand;
+import me.goodroach.movecraftoverheated.config.Keys;
 import me.goodroach.movecraftoverheated.config.Settings;
 import me.goodroach.movecraftoverheated.disaster.ExplosionDisaster;
 import me.goodroach.movecraftoverheated.listener.BlockListener;
@@ -22,6 +23,11 @@ public final class MovecraftOverheated extends JavaPlugin {
     public static NamespacedKey heatKey;
     public static NamespacedKey craftHeatKey;
     public static NamespacedKey dispenserHeatUUID;
+
+    @Override
+    public void onLoad() {
+        Keys.register();
+    }
 
     @Override
     public void onEnable() {

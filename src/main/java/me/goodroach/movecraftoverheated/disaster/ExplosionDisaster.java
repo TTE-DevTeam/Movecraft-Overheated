@@ -1,8 +1,7 @@
 package me.goodroach.movecraftoverheated.disaster;
 
-import me.goodroach.movecraftoverheated.util.SerializationUtil;
 import net.countercraft.movecraft.craft.Craft;
-import org.bukkit.block.Block;
+import org.bukkit.Location;
 import org.bukkit.util.NumberConversions;
 import org.jetbrains.annotations.NotNull;
 
@@ -27,7 +26,7 @@ public class ExplosionDisaster extends BaseDisaster {
     }
 
     @Override
-    public boolean executeDisaster(Block dispenser, @NotNull Craft craft) {
+    public boolean executeDisaster(Location location, @NotNull Craft craft) {
         System.out.println("This man, explode his balls!");
         return true;
     }

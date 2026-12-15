@@ -34,9 +34,7 @@ public class WeaponListener implements Listener {
     public void onDispense(BlockDispenseEvent event) {
         ItemStack item = event.getItem();
         // TODO: Move to own utility! Avoid using Material.class at all costs and use NamespacedKey instead!
-        net.minecraft.world.item.ItemStack nmsItemStack = CraftItemStack.asNMSCopy(item);
-        ResourceLocation nmsKey = BuiltInRegistries.ITEM.getKey(nmsItemStack.getItem());
-        NamespacedKey itemID = new NamespacedKey(nmsKey.getNamespace(), nmsKey.getPath());
+        NamespacedKey itemID = item.getType().getKey();
 
         DispenserGraph graph = heatManager.getWeapons().get(itemID);
         if (graph == null) {

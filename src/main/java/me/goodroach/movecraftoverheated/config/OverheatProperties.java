@@ -45,7 +45,7 @@ public record OverheatProperties(
                 "HeatDissipation", this.heatDissipation()
         );
 
-        disasters.sort(Comparator.reverseOrder());
+        disasters.sort(Comparator.naturalOrder());
         List<Map<String, Object>> serializedDisasters = new ArrayList<>();
         for (BaseDisaster disaster : disasters) {
             serializedDisasters.add(disaster.serialize());
@@ -62,7 +62,7 @@ public record OverheatProperties(
         int heatDissipation = NumberConversions.toInt(args.getOrDefault("HeatDissipation", 0));
 
         List<? extends BaseDisaster> disasters = (List<? extends BaseDisaster>) args.get("Disasters");
-        disasters.sort(Comparator.reverseOrder());
+        disasters.sort(Comparator.naturalOrder());
 
         return new OverheatProperties(itemID, directions, heatRate, heatDissipation, disasters);
     }

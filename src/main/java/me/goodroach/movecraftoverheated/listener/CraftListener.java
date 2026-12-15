@@ -1,19 +1,26 @@
 package me.goodroach.movecraftoverheated.listener;
 
+import me.goodroach.movecraftoverheated.DataTags;
+import me.goodroach.movecraftoverheated.MovecraftOverheated;
 import me.goodroach.movecraftoverheated.tracking.DispenserHeatData;
 import me.goodroach.movecraftoverheated.tracking.WeaponHeatManager;
 import net.countercraft.movecraft.MovecraftLocation;
 import net.countercraft.movecraft.craft.Craft;
 import net.countercraft.movecraft.craft.SubCraft;
+import net.countercraft.movecraft.craft.datatag.CraftDataTagKey;
 import net.countercraft.movecraft.events.CraftDetectEvent;
 import net.countercraft.movecraft.events.CraftPilotEvent;
 import net.countercraft.movecraft.events.CraftReleaseEvent;
+import org.bukkit.NamespacedKey;
 import org.bukkit.block.Block;
 import org.bukkit.block.Dispenser;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.jetbrains.annotations.NotNull;
+
+import static me.goodroach.movecraftoverheated.config.Keys.BASE_HEAT_CAPACITY;
+import static me.goodroach.movecraftoverheated.config.Keys.HEAT_CAPACITY_PER_BLOCK;
 
 public class CraftListener implements Listener {
     private final WeaponHeatManager heatManager;
@@ -32,9 +39,14 @@ public class CraftListener implements Listener {
                 dispenser.bindToCraft(event.getCraft());
             }
         }
+        Craft craft = event.getCraft();
+        int heatCapacity = craft.getType().getIntProperty(BASE_HEAT_CAPACITY) +
+                + craft.getType().getIntProperty(HEAT_CAPACITY_PER_BLOCK) * craft.getOrigBlockCount();
+        craft.setDataTag(DataTags.HEAT_CAPACITY, heatCapacity);
     }
 
     // Copy from sign change code in movecraft code
+    // TODO: Move into own detection step (It's in CraftGatherAdditionalDetectionStepsEvent)
     @EventHandler
     public void onCraftPilot(@NotNull CraftPilotEvent event) {
         // Walk through all signs and set a UUID in there

@@ -7,6 +7,7 @@ import net.countercraft.movecraft.craft.type.CraftType;
 import net.countercraft.movecraft.craft.type.TypeData;
 import net.countercraft.movecraft.craft.type.property.BooleanProperty;
 import net.countercraft.movecraft.craft.type.property.DoubleProperty;
+import net.countercraft.movecraft.craft.type.property.IntegerProperty;
 import net.countercraft.movecraft.craft.type.property.ObjectPropertyImpl;
 import net.countercraft.movecraft.util.Tags;
 import org.bukkit.Material;
@@ -26,10 +27,10 @@ public class Keys {
     public static final NamespacedKey USE_HEAT = build("use_heat");
 
     public static void register() {
-        CraftType.registerProperty(new DoubleProperty("BaseHeatCapacity", BASE_HEAT_CAPACITY, craftType -> 300.0));
-        CraftType.registerProperty(new DoubleProperty("CapacityPerBlock", HEAT_CAPACITY_PER_BLOCK, craftType -> 0.1));
-        CraftType.registerProperty(new DoubleProperty("BaseHeatDissipation", BASE_HEAT_DISSIPATION, craftType -> 5.0));
-        CraftType.registerProperty(new DoubleProperty("DissipationPerBlock", HEAT_DISSIPATION_PER_BLOCK, craftType -> 0.005));
+        CraftType.registerProperty(new IntegerProperty("BaseHeatCapacity", BASE_HEAT_CAPACITY, craftType -> 3000));
+        CraftType.registerProperty(new IntegerProperty("CapacityPerBlock", HEAT_CAPACITY_PER_BLOCK, craftType -> 10));
+        CraftType.registerProperty(new IntegerProperty("BaseHeatDissipation", BASE_HEAT_DISSIPATION, craftType -> 5));
+        CraftType.registerProperty(new IntegerProperty("DissipationPerBlock", HEAT_DISSIPATION_PER_BLOCK, craftType -> 1));
         CraftType.registerProperty(new BooleanProperty("UseHeat", USE_HEAT, craftType -> false));
     }
 

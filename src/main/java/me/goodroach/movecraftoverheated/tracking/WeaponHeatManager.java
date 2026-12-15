@@ -1,6 +1,9 @@
 package me.goodroach.movecraftoverheated.tracking;
 
+import me.goodroach.movecraftoverheated.DataTags;
 import me.goodroach.movecraftoverheated.config.OverheatProperties;
+import me.goodroach.movecraftoverheated.disaster.BaseDisaster;
+import net.countercraft.movecraft.craft.Craft;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -16,24 +19,36 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 import static me.goodroach.movecraftoverheated.MovecraftOverheated.dispenserHeatUUID;
+import static me.goodroach.movecraftoverheated.config.Keys.BASE_HEAT_CAPACITY;
+import static me.goodroach.movecraftoverheated.config.Settings.DisasterCheckInterval;
+import static org.bukkit.Bukkit.getLogger;
 
 public class WeaponHeatManager extends BukkitRunnable implements Listener {
     private Map<NamespacedKey, DispenserGraph> weapons = new HashMap<>();
     // TODO: Are synchronized maps necessary? Are we ever accessing this async?
-    private final Map<UUID, DispenserHeatData> trackedDispensers = new ConcurrentHashMap();
+    private final Map<UUID, DispenserHeatData> trackedDispensers = new ConcurrentHashMap<>();
     private final Map<Location, DispenserHeatData> location2Dispenser = Collections.synchronizedMap(new WeakHashMap<>());
+//    private long prev = 0; // This is just to track the time intervals
 
     public WeaponHeatManager() {
     }
 
     @Override
     public void run() {
+        long curr = System.currentTimeMillis() / 50;
         // Update location to weapon cache first!
         location2Dispenser.clear();
-        trackedDispensers.values().forEach(dispenserWeapon -> location2Dispenser.put(dispenserWeapon.getLocation(), dispenserWeapon));
-        long time = System.currentTimeMillis();
+        // Updates the tracked dispensers
+        trackedDispensers.values().forEach(
+                dispenserWeapon -> location2Dispenser
+                        .put(dispenserWeapon.getLocation(), dispenserWeapon));
         for (DispenserGraph graph : weapons.values()) {
             List<List<DispenserHeatData>> dispenserForest = GraphManager.getForest(graph);
+
+//            if (curr - prev > DisasterCheckInterval) {
+//                checkForDisasters(dispenserForest, graph.getWeapon());
+//                prev = curr;
+//            }
 
             setHeatFromForest(dispenserForest, graph.getWeapon());
             graph.clear();
@@ -107,6 +122,7 @@ public class WeaponHeatManager extends BukkitRunnable implements Listener {
         } else if(unknown) {
             trackedDispensers.put(dispenserHeatData.getUuid(), dispenserHeatData);
         }
+        getLogger().info("Current dispenser heat: " + dispenserHeatData);
     }
 
 
@@ -150,5 +166,48 @@ public class WeaponHeatManager extends BukkitRunnable implements Listener {
 
     public Map<UUID, DispenserHeatData> getTrackedDispensers() {
         return trackedDispensers;
+    }
+
+    // Checks of a list of weapon instances if the disaster should occur.
+    public void checkForDisasters(List<List<DispenserHeatData>> forest, OverheatProperties overheatProperties) {
+        for (List<DispenserHeatData> dispenserTree : forest) {
+            for (DispenserHeatData dispenser : dispenserTree) {
+                checkForADisaster(dispenser, overheatProperties);
+            }
+        }
+    }
+
+    // Checks against the heat threshold for the craft. It should be the craft's size times some threshold value.
+    // First, gather the dispenser current heat
+    // Second, gather the heat capacity of a craft, should be calculated on craft pilot.
+    // Third, check against the ordered list of disasters to which to execute
+    // Fourth, execute the necessary disaster if the cooldown is over. Cooldowns are per-disaster.
+    // Fifth (secret thing), decide if diasters should occur randomly within the time interval, or deterministically.
+    public void checkForADisaster(DispenserHeatData dispenser, OverheatProperties overheatProperties) {
+        Craft craft = dispenser.getCraft();
+        int currentHeat = dispenser.getHeat();
+        if (craft == null) return;
+
+        List<? extends BaseDisaster> disasters = overheatProperties.disasters();
+        for (BaseDisaster disaster : disasters) {
+            int threshold = (int) (craft.getDataTag(DataTags.HEAT_CAPACITY) * disaster.getThresholdMultiplier());
+            long elapsed = dispenser.getDisasterUpdate() - System.currentTimeMillis();
+
+            // Do the time check here.
+            if (elapsed < disaster.getDisasterCooldown()) {
+                break;
+            }
+
+            if (currentHeat < threshold) {
+                continue;
+            }
+
+            // Man, I'm terrible at naming variables...
+            boolean exploded = disaster.executeDisaster(dispenser.getLocation(), craft);
+
+            if (exploded) {
+                dispenser.updateLastDisaster();
+            }
+        }
     }
 }
