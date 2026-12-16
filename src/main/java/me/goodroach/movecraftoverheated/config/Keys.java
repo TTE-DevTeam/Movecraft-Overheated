@@ -17,6 +17,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class Keys {
+    // TODO: Use the Windfarer properties system
     public static final NamespacedKey BASE_HEAT_CAPACITY = build("base_heat_capacity");
     public static final NamespacedKey HEAT_CAPACITY_PER_BLOCK = build("heat_capacity_per_block");
     public static final NamespacedKey BASE_HEAT_DISSIPATION = build("base_heat_dissipation");
