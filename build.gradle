@@ -50,7 +50,7 @@ repositories {
 
 dependencies {
     paperweight.paperDevBundle("${paper_version}")
-    implementation "TTE-DevTeam:Movecraft:${mc_version_movecraft_tte}-${movecraft_tte_version}@jar"
+    implementation "TTE-DevTeam:Movecraft:${mc_version_movecraft_tte}-${windfarer_version}@jar"
 }
 
 tasks.jar {
