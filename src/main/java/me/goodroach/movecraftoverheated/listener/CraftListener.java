@@ -35,6 +35,7 @@ public class CraftListener implements Listener {
     }
 
     // Copy from sign change code in movecraft code
+    // TODO: Migrate to own DetectionStep
     @EventHandler
     public void onCraftPilot(@NotNull CraftPilotEvent event) {
         // Walk through all signs and set a UUID in there
@@ -55,6 +56,7 @@ public class CraftListener implements Listener {
         }
     }
 
+    // TODO: Migrate to async task! At least the part about iterating over the entire hitbox should be done asynchronously.
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onCraftRelease(CraftReleaseEvent event) {
         // Walk through all signs and set a UUID in there
